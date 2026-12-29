@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}DRAVEN — Heavyweight Streetwear Store{% endblock %}
+
+{% block content %}
+<!-- 1. Parallax Hero Section -->
+<section class="relative h-[72vh] sm:h-[78vh] min-h-[460px] sm:min-h-[540px] max-h-[820px] overflow-hidden bg-[#1A1A1A] text-white flex items-center">
+  <div id="hero-parallax-bg" class="absolute inset-0 will-change-transform scale-105">
+    <img src="{% static 'images/hero-banner.png' %}" onerror="this.style.display='none'" alt="DRAVEN Drop 04" class="hero-kenburns w-full h-full object-cover opacity-80">
+    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-black/20"></div>
+  </div>
+
+  <div class="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 w-full">
+    <div class="max-w-2xl space-y-6">
+      <span class="hero-stagger hero-stagger-1 float-badge inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0B42ED] text-white text-[11px] font-bold uppercase tracking-[0.18em] font-accent">
+        Drop 04 &middot; Heavyweight Capsule
+      </span>
+      <h1 class="hero-stagger hero-stagger-2 font-heading font-black uppercase text-4xl sm:text-6xl lg:text-7xl leading-[0.95] tracking-tight">
+        Built For The<br>
+        <span class="text-[#A8D8EA]">Concrete</span> Culture.
+      </h1>
+      <p class="hero-stagger hero-stagger-3 text-sm sm:text-base text-neutral-300 max-w-lg">
+        240-420 GSM combed cotton, boxy architectural cuts, and high-density puff graphics engineered in limited runs.
+      </p>
+      <div class="hero-stagger hero-stagger-4 flex flex-wrap gap-3 pt-2">
+        <a href="{% url 'products:shop_all' %}" class="btn-ripple px-7 py-3.5 bg-[#0B42ED] hover:bg-white hover:text-[#1A1A1A] text-white text-xs font-extrabold uppercase tracking-[0.18em] rounded-lg transition-colors">
+          Shop New Drop
+        </a>
+        <a href="#best-sellers" class="btn-ripple px-7 py-3.5 bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-extrabold uppercase tracking-[0.18em] rounded-lg backdrop-blur-xs transition-colors">
+          Best Sellers
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. New Arrivals Carousel -->
+<section class="max-w-[1280px] mx-auto px-4 sm:px-6 pt-16 pb-10">
+  <div class="flex items-end justify-between mb-8 reveal">
+    <div>
+      <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0B42ED] mb-1">Fresh Off The Press</p>
+      <h2 class="font-heading font-black uppercase text-2xl sm:text-4xl">New Arrivals</h2>
+    </div>
+    <div class="flex items-center gap-2">
+      <button type="button" onclick="document.getElementById('arrivals-carousel').scrollBy({left: -320, behavior: 'smooth'})" class="w-9 h-9 rounded-lg bg-[#FAF9F6] border border-black/10 flex items-center justify-center hover:bg-[#1A1A1A] hover:text-white transition-colors" aria-label="Scroll Left">&larr;</button>
+      <button type="button" onclick="document.getElementById('arrivals-carousel').scrollBy({left: 320, behavior: 'smooth'})" class="w-9 h-9 rounded-lg bg-[#FAF9F6] border border-black/10 flex items-center justify-center hover:bg-[#1A1A1A] hover:text-white transition-colors" aria-label="Scroll Right">&rarr;</button>
+    </div>
+  </div>
+
+  <div id="arrivals-carousel" class="flex gap-5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-4">
+    {% for product in new_arrivals %}
+    <div class="w-[68%] sm:w-[44%] md:w-[30%] lg:w-[23.5%] shrink-0 snap-start">
+      {% include "partials/product_card.html" with product=product delay=forloop.counter0|add:1|stringformat:"d0" %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- 3. Featured Collections Bento -->
+{% if collections %}
+<section class="max-w-[1280px] mx-auto px-4 sm:px-6 py-12">
+  <div class="flex items-end justify-between mb-8 reveal">
+    <div>
+      <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FF6B35] mb-1">Curated Capsules</p>
+      <h2 class="font-heading font-black uppercase text-2xl sm:text-4xl">Shop By Collection</h2>
+    </div>
+    <a href="{% url 'products:shop_all' %}" class="text-xs font-bold uppercase tracking-widest border-b-2 border-[#1A1A1A] pb-0.5 hover:text-[#0B42ED] hover:border-[#0B42ED] transition-colors">
+      View All
+    </a>
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    {% for col in collections %}
+    <a href="{{ col.get_absolute_url }}" class="reveal-scale card-sheen group relative rounded-lg overflow-hidden bg-[#1A1A1A] text-white p-6 min-h-[200px] flex flex-col justify-end hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
+      <div class="absolute inset-0 bg-gradient-to-br from-[#0B42ED]/80 via-[#1A1A1A] to-black opacity-90 group-hover:opacity-100 transition-opacity"></div>
+      <div class="relative z-10">
+        <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#A8D8EA]">Capsule</span>
+        <h3 class="font-heading font-black uppercase text-xl mt-1 group-hover:translate-x-1 transition-transform">{{ col.name }}</h3>
+        <p class="text-xs text-neutral-300 mt-1 line-clamp-2">{{ col.description }}</p>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- Mid-Page Streetwear Ticker -->
+<div class="bg-[#1A1A1A] text-white py-4 my-6 marquee-wrapper border-y border-white/10">
+  <div class="marquee-track-reverse text-sm sm:text-base font-heading font-black uppercase tracking-[0.22em]">
+    <span class="mx-6">DRAVEN // DROP 04</span>
+    <span class="mx-6 text-[#0B42ED]">240-420 GSM</span>
+    <span class="mx-6">BOXY ARCHITECTURAL FIT</span>
+    <span class="mx-6 text-[#FF6B35]">LIMITED CAPSULE RUNS</span>
+    <span class="mx-6">DRAVEN // DROP 04</span>
+    <span class="mx-6 text-[#0B42ED]">240-420 GSM</span>
+    <span class="mx-6">BOXY ARCHITECTURAL FIT</span>
+    <span class="mx-6 text-[#FF6B35]">LIMITED CAPSULE RUNS</span>
+  </div>
+</div>
+
+<!-- Editorial Lookbook Showcase -->
+<section class="max-w-[1280px] mx-auto px-4 sm:px-6 py-10">
+  <div class="flex items-end justify-between mb-8 reveal">
+    <div>
+      <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FF6B35] mb-1">Editorial</p>
+      <h2 class="font-heading font-black uppercase text-2xl sm:text-4xl">Drop 04 Lookbook</h2>
+    </div>
+    <a href="{% url 'products:shop_all' %}" class="text-xs font-bold uppercase tracking-widest border-b-2 border-[#1A1A1A] pb-0.5 hover:text-[#0B42ED] hover:border-[#0B42ED] transition-colors">Explore Fits</a>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <a href="{% url 'products:shop_all' %}?category=tees" class="reveal-left group relative aspect-[4/5] sm:aspect-[16/11] rounded-lg overflow-hidden bg-[#1A1A1A] text-white">
+      <img src="{% static 'images/lookbook-1.png' %}" alt="DRAVEN Look 01" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+      <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-6 flex flex-col justify-end">
+        <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#A8D8EA]">Look 01</span>
+        <h3 class="font-heading font-black uppercase text-2xl mt-1">Cobalt Puff Oversized Tee</h3>
+        <p class="text-xs text-neutral-300 mt-1">240 GSM Combed Cotton &middot; Shop Tees &rarr;</p>
+      </div>
+    </a>
+    <a href="{% url 'products:shop_all' %}?category=hoodies" class="reveal group relative aspect-[4/5] sm:aspect-[16/11] rounded-lg overflow-hidden bg-[#1A1A1A] text-white">
+      <img src="{% static 'images/lookbook-2.png' %}" alt="DRAVEN Look 02" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+      <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-6 flex flex-col justify-end">
+        <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#FF6B35]">Look 02</span>
+        <h3 class="font-heading font-black uppercase text-2xl mt-1">Skyline 420 GSM Heavy Hoodie</h3>
+        <p class="text-xs text-neutral-300 mt-1">French Terry Boxy Silhouette &middot; Shop Hoodies &rarr;</p>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- 4. Best Sellers Grid -->
+<section id="best-sellers" class="max-w-[1280px] mx-auto px-4 sm:px-6 py-12">
+  <div class="flex items-end justify-between mb-8 reveal">
+    <div>
+      <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0B42ED] mb-1">Community Staples</p>
+      <h2 class="font-heading font-black uppercase text-2xl sm:text-4xl">Best Sellers</h2>
+    </div>
+    <a href="{% url 'products:shop_all' %}" class="text-xs font-bold uppercase tracking-widest border-b-2 border-[#1A1A1A] pb-0.5 hover:text-[#0B42ED] hover:border-[#0B42ED] transition-colors">
+      Shop All
+    </a>
+  </div>
+
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+    {% for product in best_sellers %}
+      {% include "partials/product_card.html" with product=product delay=0 %}
+    {% endfor %}
+  </div>
+</section>
+
+<!-- 5. Brand Story Split-Screen -->
+<section class="max-w-[1280px] mx-auto px-4 sm:px-6 py-14">
+  <div class="bg-[#1A1A1A] text-white rounded-lg overflow-hidden grid grid-cols-1 lg:grid-cols-2 reveal">
+    <div class="relative min-h-[340px] bg-gradient-to-br from-[#0B42ED] via-[#1A1A1A] to-black flex items-center justify-center p-10">
+      <img src="{% static 'images/brand-story.png' %}" onerror="this.style.display='none'" alt="ELVN.TEE Craftsmanship" class="absolute inset-0 w-full h-full object-cover opacity-60">
+      <div class="relative z-10 text-center">
+        <span class="font-accent text-5xl sm:text-6xl font-bold tracking-tight text-white/95">DRAVEN</span>
+        <p class="text-xs uppercase tracking-[0.3em] text-[#A8D8EA] mt-2">Est. 2024 &middot; Mumbai</p>
+      </div>
+    </div>
+    <div class="p-8 sm:p-14 flex flex-col justify-center space-y-5">
+      <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FF6B35]">Our Ethos</span>
+      <h2 class="font-heading font-black uppercase text-3xl sm:text-4xl leading-tight">
+        No Compromises On Weight Or Fit.
+      </h2>
+      <p class="text-sm text-neutral-300 leading-relaxed">
+        Every DRAVEN silhouette starts from custom-knitted 240 GSM tees and 420 GSM French terry hoodies. Pre-shrunk, enzyme-washed, and cut with a deliberate drop-shoulder drape that holds its structure wash after wash.
+      </p>
+      <div class="grid grid-cols-3 gap-4 pt-2 border-t border-white/10">
+        <div>
+          <p class="font-heading font-black text-xl text-[#A8D8EA]" data-count-to="240" data-count-suffix="+">240+</p>
+          <p class="text-[11px] uppercase tracking-wider text-neutral-400">GSM Cotton</p>
+        </div>
+        <div>
+          <p class="font-heading font-black text-xl text-[#A8D8EA]" data-count-to="100" data-count-suffix="%">100%</p>
+          <p class="text-[11px] uppercase tracking-wider text-neutral-400">Ring-Spun</p>
+        </div>
+        <div>
+          <p class="font-heading font-black text-xl text-[#A8D8EA]" data-count-to="7" data-count-suffix="-DAY">7-DAY</p>
+          <p class="text-[11px] uppercase tracking-wider text-neutral-400">Easy Returns</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Order History — DRAVEN{% endblock %}
+
+{% block content %}
+<section class="max-w-[1280px] mx-auto px-4 sm:px-6 py-12">
+  <h1 class="font-heading font-black uppercase text-3xl mb-8">Your Orders</h1>
+  {% if orders %}
+  <div class="space-y-4">
+    {% for order in orders %}
+    <div class="bg-[#FAF9F6] rounded-lg p-6 border border-black/5">
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-neutral-200">
+        <div>
+          <p class="font-heading font-black text-base">{{ order.order_number }}</p>
+          <p class="text-xs text-neutral-500">{{ order.created_at|date:"M d, Y · H:i" }}</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="px-3 py-1 rounded-full text-[11px] font-bold uppercase bg-[#0B42ED]/10 text-[#0B42ED]">{{ order.status }}</span>
+          <span class="font-black text-base">{{ CURRENCY_SYMBOL }}{{ order.total|floatformat:0|intcomma }}</span>
+        </div>
+      </div>
+      <div class="pt-4 space-y-2 text-xs">
+        {% for item in order.items.all %}
+        <div class="flex justify-between">
+          <span>{{ item.quantity }}× {{ item.product_title }} ({{ item.size }}, {{ item.color }})</span>
+          <span class="font-semibold">{{ CURRENCY_SYMBOL }}{{ item.line_total|floatformat:0|intcomma }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="bg-[#FAF9F6] rounded-lg p-12 text-center">
+    <p class="font-heading font-bold uppercase mb-2">No orders yet</p>
+    <a href="{% url 'products:shop_all' %}" class="inline-block mt-3 px-6 py-3 bg-[#0B42ED] text-white text-xs font-bold uppercase tracking-widest rounded-lg">Shop Drops</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

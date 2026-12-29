@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Order Confirmed {{ order.order_number }} — DRAVEN{% endblock %}
+
+{% block content %}
+<section class="max-w-2xl mx-auto px-4 sm:px-6 py-16">
+  <div class="bg-[#FAF9F6] rounded-lg p-8 sm:p-10 text-center space-y-5 shadow-sm">
+    <div class="w-14 h-14 mx-auto rounded-full bg-[#10B981]/15 text-[#10B981] flex items-center justify-center text-2xl font-bold">✓</div>
+    <div>
+      <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0B42ED]">Order Confirmed</p>
+      <h1 class="font-heading font-black uppercase text-3xl mt-1">{{ order.order_number }}</h1>
+      <p class="text-xs text-neutral-500 mt-2">Confirmation sent to <span class="font-semibold text-[#1A1A1A]">{{ order.email }}</span></p>
+    </div>
+
+    <div class="border-t border-b border-neutral-200 py-5 text-left space-y-3">
+      {% for item in order.items.all %}
+      <div class="flex justify-between text-xs">
+        <span><span class="font-bold">{{ item.quantity }}×</span> {{ item.product_title }} ({{ item.size }}, {{ item.color }})</span>
+        <span class="font-bold">{{ CURRENCY_SYMBOL }}{{ item.line_total|floatformat:0|intcomma }}</span>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="flex justify-between text-sm font-black">
+      <span>Total Paid ({{ order.payment_method|upper }})</span>
+      <span>{{ CURRENCY_SYMBOL }}{{ order.total|floatformat:0|intcomma }}</span>
+    </div>
+
+    <div class="pt-4 flex flex-wrap justify-center gap-3">
+      <a href="{% url 'products:shop_all' %}" class="btn-ripple px-6 py-3 bg-[#1A1A1A] hover:bg-[#0B42ED] text-white text-xs font-bold uppercase tracking-widest rounded-lg transition-colors">Continue Shopping</a>
+      {% if user.is_authenticated %}
+      <a href="{% url 'orders:history' %}" class="px-6 py-3 border border-black/15 rounded-lg text-xs font-bold uppercase tracking-widest hover:border-[#0B42ED]">View Orders</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

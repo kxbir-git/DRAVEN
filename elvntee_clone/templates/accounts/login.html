@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Sign In — DRAVEN{% endblock %}
+{% block content %}
+<section class="max-w-md mx-auto px-4 py-16">
+  <div class="bg-[#FAF9F6] rounded-lg p-8 space-y-6">
+    <div>
+      <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0B42ED]">Member Access</p>
+      <h1 class="font-heading font-black uppercase text-3xl mt-1">Sign In</h1>
+    </div>
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      <div>
+        <label class="block text-[11px] font-bold uppercase tracking-wider mb-1">Username or Email</label>
+        <input type="text" name="username" required class="w-full bg-[#F0F0F0] rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B42ED]">
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold uppercase tracking-wider mb-1">Password</label>
+        <input type="password" name="password" required class="w-full bg-[#F0F0F0] rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B42ED]">
+      </div>
+      <button type="submit" class="btn-ripple w-full py-3.5 bg-[#0B42ED] hover:bg-[#1A1A1A] text-white text-xs font-extrabold uppercase tracking-[0.18em] rounded-lg transition-colors">
+        Sign In
+      </button>
+    </form>
+    <p class="text-xs text-center text-neutral-500">
+      New to DRAVEN? <a href="{% url 'accounts:register' %}" class="text-[#0B42ED] font-bold hover:underline">Create Account</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

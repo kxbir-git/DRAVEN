@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}{{ product.title }} — DRAVEN{% endblock %}
+
+{% block content %}
+<section class="max-w-[1280px] mx-auto px-4 sm:px-6 py-10">
+  <nav class="text-xs uppercase tracking-wider text-neutral-500 mb-6 flex items-center gap-2">
+    <a href="{% url 'core:home' %}" class="hover:text-[#0B42ED]">Home</a>
+    <span>/</span>
+    <a href="{% url 'products:shop_all' %}" class="hover:text-[#0B42ED]">Shop</a>
+    <span>/</span>
+    <span class="text-[#1A1A1A] font-semibold">{{ product.title }}</span>
+  </nav>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+    <!-- Gallery (7 cols) -->
+    <div class="lg:col-span-7 space-y-4">
+      <div id="pdp-gallery-stage" class="relative aspect-[4/5] bg-[#FAF9F6] rounded-lg overflow-hidden select-none">
+        <img id="pdp-main-img" src="{{ product.primary_image_url }}" alt="{{ product.title }}" class="w-full h-full object-cover transition-opacity duration-200">
+        {% if product.badge_text %}
+        <span class="absolute top-4 left-4 px-3 py-1 rounded-md text-xs font-extrabold uppercase tracking-widest text-white" style="background-color: {{ product.badge_color|default:'#0B42ED' }};">
+          {{ product.badge_text }}
+        </span>
+        {% endif %}
+      </div>
+
+      <div class="flex gap-3 overflow-x-auto pb-1">
+        {% for img_url in product.all_image_urls %}
+        <button type="button" data-gallery-thumb="{{ img_url }}" class="w-20 h-24 rounded-lg overflow-hidden border-2 {% if forloop.first %}border-[#0B42ED]{% else %}border-transparent{% endif %} bg-[#FAF9F6] shrink-0 transition-all">
+          <img src="{{ img_url }}" alt="{{ product.title }} view {{ forloop.counter }}" class="w-full h-full object-cover">
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Product Info (5 cols) -->
+    <div class="lg:col-span-5 space-y-6">
+      <div>
+        <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0B42ED] mb-1">{{ product.get_category_display }}</p>
+        <h1 class="font-heading font-black uppercase text-2xl sm:text-4xl leading-tight">{{ product.title }}</h1>
+        <div class="flex items-baseline gap-3 mt-3">
+          <span class="text-2xl font-black">{{ CURRENCY_SYMBOL }}{{ product.price|floatformat:0|intcomma }}</span>
+          {% if product.original_price and product.original_price > product.price %}
+          <span class="text-base text-neutral-400 line-through">{{ CURRENCY_SYMBOL }}{{ product.original_price|floatformat:0|intcomma }}</span>
+          <span class="px-2 py-0.5 rounded bg-[#FF6B35]/15 text-[#FF6B35] text-xs font-bold uppercase">Save {{ product.discount_percentage }}%</span>
+          {% endif %}
+        </div>
+        <p class="text-xs text-neutral-500 mt-1">Inclusive of all taxes · Free shipping above {{ CURRENCY_SYMBOL }}{{ FREE_SHIPPING_THRESHOLD|intcomma }}</p>
+      </div>
+
+      <p class="text-sm text-neutral-700 leading-relaxed">{{ product.description }}</p>
+
+      <!-- Color Selector -->
+      <div>
+        <p class="text-xs font-bold uppercase tracking-wider mb-2.5">
+          Color: <span id="selected-color-label" class="text-[#0B42ED]">{{ product.color_options.0.name }}</span>
+        </p>
+        <div class="flex flex-wrap gap-2.5">
+          {% for c in product.color_options %}
+          <button type="button" data-color-btn="{{ c.name }}" class="w-8 h-8 rounded-full border-2 {% if forloop.first %}border-[#0B42ED] ring-2 ring-[#0B42ED]/30{% else %}border-black/20{% endif %} transition-all" style="background-color: {{ c.hex }};" title="{{ c.name }}"></button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Size Selector -->
+      <div>
+        <div class="flex justify-between items-center mb-2.5">
+          <p class="text-xs font-bold uppercase tracking-wider">Size: <span id="selected-size-label" class="text-[#0B42ED]">{{ product.sizes.0|default:"L" }}</span></p>
+          <span class="text-[11px] uppercase tracking-wider text-neutral-500">Boxy Oversized Fit</span>
+        </div>
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+          {% for s in product.sizes %}
+          <button type="button" data-size-btn="{{ s }}" class="py-2.5 rounded-lg text-xs font-bold uppercase border transition-colors {% if forloop.first %}bg-[#1A1A1A] text-white border-[#1A1A1A]{% else %}bg-[#FAF9F6] text-[#1A1A1A] border-black/15 hover:border-[#0B42ED]{% endif %}">
+            {{ s }}
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Quantity & Add to Cart -->
+      <div class="flex flex-col sm:flex-row gap-3 pt-2">
+        <div class="inline-flex items-center justify-between sm:justify-start border border-black/15 rounded-lg bg-[#FAF9F6]">
+          <button type="button" id="pdp-qty-minus" class="px-3.5 py-3 text-sm font-bold hover:bg-neutral-200 rounded-l-lg">−</button>
+          <input type="number" id="pdp-qty-input" value="1" min="1" max="{{ product.stock|default:1 }}" class="w-12 text-center bg-transparent text-sm font-bold focus:outline-none">
+          <button type="button" id="pdp-qty-plus" class="px-3.5 py-3 text-sm font-bold hover:bg-neutral-200 rounded-r-lg">+</button>
+        </div>
+
+        {% if product.in_stock %}
+        <button
+          type="button"
+          id="pdp-add-to-cart"
+          data-product-id="{{ product.id }}"
+          class="btn-ripple flex-1 py-3.5 px-6 bg-[#0B42ED] hover:bg-[#1A1A1A] text-white text-xs font-extrabold uppercase tracking-[0.18em] rounded-lg transition-colors flex items-center justify-center gap-2"
+        >
+          <span id="pdp-btn-spinner" class="hidden w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+          <span id="pdp-btn-text">Add to Bag</span>
+        </button>
+        {% else %}
+        <button type="button" disabled class="flex-1 py-3.5 px-6 bg-neutral-300 text-neutral-600 text-xs font-extrabold uppercase tracking-[0.18em] rounded-lg cursor-not-allowed">
+          Sold Out
+        </button>
+        {% endif %}
+      </div>
+
+      <!-- Accordions -->
+      <div class="border-t border-black/10 pt-2 divide-y divide-black/10">
+        <div class="accordion-item is-open py-3.5">
+          <button type="button" data-accordion-trigger class="w-full flex items-center justify-between text-xs font-bold uppercase tracking-widest">
+            <span>Product Details & Care</span>
+            <span data-accordion-icon class="text-base">−</span>
+          </button>
+          <div class="accordion-content">
+            <div class="accordion-inner pt-3 text-xs text-neutral-600 leading-relaxed">
+              {{ product.fabric_care }}
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item py-3.5">
+          <button type="button" data-accordion-trigger class="w-full flex items-center justify-between text-xs font-bold uppercase tracking-widest">
+            <span>Shipping</span>
+            <span data-accordion-icon class="text-base">+</span>
+          </button>
+          <div class="accordion-content">
+            <div class="accordion-inner pt-3 text-xs text-neutral-600 leading-relaxed">
+              Dispatched within 24–48 hours from Mumbai. Free express shipping on orders above {{ CURRENCY_SYMBOL }}{{ FREE_SHIPPING_THRESHOLD|intcomma }}.
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item py-3.5">
+          <button type="button" data-accordion-trigger class="w-full flex items-center justify-between text-xs font-bold uppercase tracking-widest">
+            <span>Returns & Exchanges</span>
+            <span data-accordion-icon class="text-base">+</span>
+          </button>
+          <div class="accordion-content">
+            <div class="accordion-inner pt-3 text-xs text-neutral-600 leading-relaxed">
+              Hassle-free 7-day size exchange or return on unworn items with original tags intact.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Related Products -->
+  {% if related_products %}
+  <div class="mt-20 pt-10 border-t border-black/10">
+    <h2 class="font-heading font-black uppercase text-2xl mb-6 reveal">You May Also Like</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+      {% for rel in related_products %}
+        {% include "partials/product_card.html" with product=rel delay=0 %}
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(() => {
+  let selectedSize = "{{ product.sizes.0|default:'L'|escapejs }}";
+  let selectedColor = "{{ product.color_options.0.name|default:'Jet Black'|escapejs }}";
+  const mainImg = document.getElementById('pdp-main-img');
+  const thumbs = Array.from(document.querySelectorAll('[data-gallery-thumb]'));
+  let activeIndex = 0;
+
+  function setGalleryImage(idx) {
+    if (!thumbs.length) return;
+    activeIndex = (idx + thumbs.length) % thumbs.length;
+    const url = thumbs[activeIndex].dataset.galleryThumb;
+    mainImg.src = url;
+    thumbs.forEach((t, i) => {
+      t.classList.toggle('border-[#0B42ED]', i === activeIndex);
+      t.classList.toggle('border-transparent', i !== activeIndex);
+    });
+  }
+
+  thumbs.forEach((btn, idx) => btn.addEventListener('click', () => setGalleryImage(idx)));
+
+  // Touch swipe on mobile gallery
+  const stage = document.getElementById('pdp-gallery-stage');
+  let touchStartX = 0;
+  stage?.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+  stage?.addEventListener('touchend', (e) => {
+    const diff = e.changedTouches[0].screenX - touchStartX;
+    if (Math.abs(diff) > 40) setGalleryImage(diff < 0 ? activeIndex + 1 : activeIndex - 1);
+  }, { passive: true });
+
+  // Size selection
+  document.querySelectorAll('[data-size-btn]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedSize = btn.dataset.sizeBtn;
+      document.getElementById('selected-size-label').textContent = selectedSize;
+      document.querySelectorAll('[data-size-btn]').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('bg-[#1A1A1A]', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('border-[#1A1A1A]', active);
+        b.classList.toggle('bg-[#FAF9F6]', !active);
+        b.classList.toggle('text-[#1A1A1A]', !active);
+      });
+    });
+  });
+
+  // Color selection
+  document.querySelectorAll('[data-color-btn]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedColor = btn.dataset.colorBtn;
+      document.getElementById('selected-color-label').textContent = selectedColor;
+      document.querySelectorAll('[data-color-btn]').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('border-[#0B42ED]', active);
+        b.classList.toggle('ring-2', active);
+        b.classList.toggle('ring-[#0B42ED]/30', active);
+        b.classList.toggle('border-black/20', !active);
+      });
+    });
+  });
+
+  // Quantity stepper
+  const qtyInput = document.getElementById('pdp-qty-input');
+  document.getElementById('pdp-qty-minus')?.addEventListener('click', () => {
+    qtyInput.value = Math.max(1, Number(qtyInput.value) - 1);
+  });
+  document.getElementById('pdp-qty-plus')?.addEventListener('click', () => {
+    qtyInput.value = Math.min(Number(qtyInput.max || 99), Number(qtyInput.value) + 1);
+  });
+
+  // Add to cart with spinner
+  const addBtn = document.getElementById('pdp-add-to-cart');
+  addBtn?.addEventListener('click', async () => {
+    const spinner = document.getElementById('pdp-btn-spinner');
+    const text = document.getElementById('pdp-btn-text');
+    addBtn.disabled = true;
+    spinner.classList.remove('hidden');
+    text.textContent = 'Adding...';
+    try {
+      await window.ELVNCart.addToCart({
+        productId: Number(addBtn.dataset.productId),
+        quantity: Number(qtyInput.value || 1),
+        size: selectedSize,
+        color: selectedColor,
+        openDrawer: true,
+      });
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      addBtn.disabled = false;
+      spinner.classList.add('hidden');
+      text.textContent = 'Add to Bag';
+    }
+  });
+})();
+</script>
+{% endblock %}
