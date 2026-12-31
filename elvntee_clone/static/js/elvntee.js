@@ -341,11 +341,51 @@
     });
   }
 
+  function initFuturisticEffects() {
+    if (prefersReducedMotion) return;
+
+    // 1. Smooth ambient cursor spotlight
+    const glow = document.getElementById('cyber-cursor-glow');
+    if (glow && window.matchMedia('(pointer: fine)').matches) {
+      let targetX = window.innerWidth / 2;
+      let targetY = window.innerHeight / 2;
+      let curX = targetX;
+      let curY = targetY;
+
+      window.addEventListener('mousemove', (e) => {
+        targetX = e.clientX;
+        targetY = e.clientY;
+      }, { passive: true });
+
+      function animateGlow() {
+        curX += (targetX - curX) * 0.14;
+        curY += (targetY - curY) * 0.14;
+        glow.style.transform = `translate3d(${curX}px, ${curY}px, 0) translate(-50%, -50%)`;
+        requestAnimationFrame(animateGlow);
+      }
+      requestAnimationFrame(animateGlow);
+    }
+
+    // 2. Subtle 3D perspective tilt on product & collection cards
+    document.querySelectorAll('.product-card, .card-sheen').forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `perspective(900px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg) translateY(-6px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initScrollReveals();
     initScrollEffects();
     initButtonRipples();
     initCartInteractions();
     initUIControls();
+    initFuturisticEffects();
   });
 })();

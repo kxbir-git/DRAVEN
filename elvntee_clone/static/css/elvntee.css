@@ -1,12 +1,13 @@
-/* DRAVEN Design System & Motion Animations */
+/* DRAVEN Clean Studio Streetwear Design System */
 :root {
-  --brand-blue: #0B42ED;
-  --bg-neutral: #F0F0F0;
-  --text-dark: #1A1A1A;
-  --accent-orange: #FF6B35;
-  --ice-blue: #A8D8EA;
-  --sky-blue: #87CEEB;
-  --off-white: #FAF9F6;
+  --brand-blue: #111111;
+  --brand-cobalt: #111111;
+  --bg-neutral: #FFFFFF;
+  --text-dark: #111111;
+  --accent-orange: #4B5563;
+  --ice-blue: #E5E7EB;
+  --sky-blue: #D1D5DB;
+  --off-white: #F3F3F1;
   --success: #10B981;
   --error: #EF4444;
 }
@@ -43,30 +44,30 @@ html, body {
 }
 
 body {
-  font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
-  background-color: var(--bg-neutral);
-  color: var(--text-dark);
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: #FFFFFF;
+  color: #111111;
   line-height: 1.6;
   animation: pageFadeIn 300ms ease-out forwards;
 }
 
 .font-heading {
-  font-family: 'Helvetica Neue', 'Inter', Arial, sans-serif;
-  letter-spacing: -0.03em;
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  letter-spacing: -0.02em;
 }
 
 .font-accent {
-  font-family: 'Fredoka', 'Poppins', sans-serif;
+  font-family: 'Inter', sans-serif;
 }
 
-/* Scroll Progress Bar */
+/* Clean Scroll Progress Bar */
 #scroll-progress {
   position: fixed;
   top: 0;
   left: 0;
-  height: 3px;
+  height: 2px;
   width: 0%;
-  background: linear-gradient(90deg, #0B42ED, #A8D8EA, #FF6B35);
+  background: #111111;
   z-index: 60;
   transition: width 80ms linear;
 }
@@ -109,13 +110,13 @@ body {
 
 /* Product Card Hover, Crossfade & Quick-Size Bar */
 .product-card {
-  border-radius: 8px;
-  background-color: var(--off-white);
-  transition: box-shadow 0.32s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 10px;
+  background-color: #FFFFFF;
+  transition: box-shadow 0.3s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .product-card:hover {
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.07);
   transform: translateY(-4px);
 }
 
